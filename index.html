@@ -287,6 +287,10 @@
             line-height: 1.6;
         }
 
+        .leaflet-control-attribution {
+            display: none !important;
+        }
+
         footer {
             text-align: center;
             padding: 15px;
@@ -668,12 +672,16 @@
             timeLimit: document.getElementById("timeLimit").value,
             transport: document.getElementById("transport").value
         };
+
         localStorage.setItem("tour_settings", JSON.stringify(settings));
     }
 
     function loadSettings() {
         const settings = JSON.parse(localStorage.getItem("tour_settings"));
-        if (!settings) return;
+
+        if (!settings) {
+            return;
+        }
 
         document.getElementById("startPlace").value = settings.startPlace || "";
         document.getElementById("category").value = settings.category || "all";
@@ -687,12 +695,16 @@
             timeLimit: document.getElementById("homeTimeLimit").value,
             transport: document.getElementById("homeTransport").value
         };
+
         localStorage.setItem("tour_home_settings", JSON.stringify(settings));
     }
 
     function loadHomeSettings() {
         const settings = JSON.parse(localStorage.getItem("tour_home_settings"));
-        if (!settings) return;
+
+        if (!settings) {
+            return;
+        }
 
         document.getElementById("homeCategory").value = settings.category || "all";
         document.getElementById("homeTimeLimit").value = settings.timeLimit || "2";
@@ -724,11 +736,12 @@
     }
 
     function initMap() {
-        map = L.map("map").setView([39.6542, 66.9750], 13);
+        map = L.map("map", {
+            attributionControl: false
+        }).setView([39.6542, 66.9750], 13);
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 18,
-            attribution: "© OpenStreetMap"
+            maxZoom: 18
         }).addTo(map);
 
         markersLayer = L.layerGroup().addTo(map);
@@ -736,11 +749,12 @@
     }
 
     function initHomeMap() {
-        homeMap = L.map("homeMap").setView([39.6542, 66.9750], 13);
+        homeMap = L.map("homeMap", {
+            attributionControl: false
+        }).setView([39.6542, 66.9750], 13);
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 18,
-            attribution: "© OpenStreetMap"
+            maxZoom: 18
         }).addTo(homeMap);
 
         homeMarkersLayer = L.layerGroup().addTo(homeMap);
@@ -769,7 +783,9 @@
     }
 
     function setHomeStartMarker() {
-        if (!selectedHomePoint) return;
+        if (!selectedHomePoint) {
+            return;
+        }
 
         if (homeStartMarker) {
             homeMap.removeLayer(homeStartMarker);
@@ -833,8 +849,14 @@
     }
 
     function getSpeed(transport) {
-        if (transport === "avtomobil") return 30;
-        if (transport === "transport") return 18;
+        if (transport === "avtomobil") {
+            return 30;
+        }
+
+        if (transport === "transport") {
+            return 18;
+        }
+
         return 4;
     }
 
@@ -919,7 +941,9 @@
             homeRouteLine = null;
         }
 
-        if (!selectedHomePoint || route.length === 0) return;
+        if (!selectedHomePoint || route.length === 0) {
+            return;
+        }
 
         const points = [[selectedHomePoint.lat, selectedHomePoint.lng]];
 
@@ -927,6 +951,7 @@
             L.marker([obj.lat, obj.lng])
                 .addTo(homeMarkersLayer)
                 .bindPopup(`<b>${index + 1}. ${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+
             points.push([obj.lat, obj.lng]);
         });
 
@@ -1069,6 +1094,7 @@
             L.marker([obj.lat, obj.lng])
                 .addTo(markersLayer)
                 .bindPopup(`<b>${index + 1}. ${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+
             points.push([obj.lat, obj.lng]);
         });
 
@@ -1142,7 +1168,9 @@
     function loadArchiveRoute(id) {
         const item = archive.find(a => a.id === id);
 
-        if (!item) return;
+        if (!item) {
+            return;
+        }
 
         currentRoute = item.route;
 
@@ -1171,7 +1199,9 @@
     }
 
     function clearArchive() {
-        if (!confirm("Arxivdagi barcha marshrutlar o‘chirilsinmi?")) return;
+        if (!confirm("Arxivdagi barcha marshrutlar o‘chirilsinmi?")) {
+            return;
+        }
 
         archive = [];
         saveArchive();
@@ -1228,7 +1258,9 @@
             const mapId = "objectMap_" + obj.id;
             const el = document.getElementById(mapId);
 
-            if (!el) return;
+            if (!el) {
+                return;
+            }
 
             const miniMap = L.map(mapId, {
                 zoomControl: false,
@@ -1258,7 +1290,9 @@
     function showObjectOnMainMap(id) {
         const obj = objects.find(o => o.id === id);
 
-        if (!obj) return;
+        if (!obj) {
+            return;
+        }
 
         document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
         document.getElementById("route").classList.add("active");
@@ -1319,7 +1353,9 @@
     }
 
     function deleteObject(id) {
-        if (!confirm("Ushbu obyekt o‘chirilsinmi?")) return;
+        if (!confirm("Ushbu obyekt o‘chirilsinmi?")) {
+            return;
+        }
 
         objects = objects.filter(obj => obj.id !== id);
 
@@ -1345,7 +1381,10 @@
         ["homeCategory", "homeTimeLimit", "homeTransport"].forEach(id => {
             document.getElementById(id).addEventListener("change", () => {
                 saveHomeSettings();
-                if (selectedHomePoint) buildHomeRoute();
+
+                if (selectedHomePoint) {
+                    buildHomeRoute();
+                }
             });
         });
 
