@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turizm uchun aqlli marshrut tuzuvchi dastur</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fa;
+            color: #222;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            color: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        nav button {
+            border: none;
+            padding: 13px 8px;
+            border-radius: 14px;
+            background: white;
+            color: #0d47a1;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        nav button.active {
+            background: #1565c0;
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            color: #0d47a1;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd3db;
+            border-radius: 12px;
+            margin-bottom: 13px;
+            font-size: 15px;
+            outline: none;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #1565c0;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: #1565c0;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .main-btn:hover {
+            background: #0d47a1;
+        }
+
+        .gray-btn {
+            background: #555;
+        }
+
+        .red-btn {
+            background: #c62828;
+        }
+
+        .green-btn {
+            background: #2e7d32;
+        }
+
+        .map {
+            width: 100%;
+            height: 480px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #d7e2ef;
+        }
+
+        .home-map {
+            width: 100%;
+            height: 430px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #d7e2ef;
+        }
+
+        .objects {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .object-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .object-map {
+            width: 100%;
+            height: 170px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .object-body {
+            padding: 14px;
+        }
+
+        .object-body h3 {
+            color: #1565c0;
+            margin-bottom: 7px;
+            font-size: 17px;
+        }
+
+        .object-body p {
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #0d47a1;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .result-item, .archive-item {
+            border-left: 5px solid #1565c0;
+            background: #f8fbff;
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .result-item h3, .archive-item h3 {
+            color: #0d47a1;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .result-item p, .archive-item p {
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 5px;
+        }
+
+        .summary {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .small-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .actions button {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            background: #1565c0;
+            color: white;
+            cursor: pointer;
+            min-width: 110px;
+        }
+
+        .actions .delete {
+            background: #c62828;
+        }
+
+        .home-route-info {
+            margin-top: 12px;
+            background: #f8fbff;
+            border-left: 5px solid #1565c0;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .objects {
+                grid-template-columns: 1fr;
+            }
+
+            .map {
+                height: 390px;
+            }
+
+            .home-map {
+                height: 370px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .app {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            header p {
+                font-size: 14px;
+            }
+
+            nav {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .small-row {
+                grid-template-columns: 1fr;
+            }
+
+            .map {
+                height: 330px;
+            }
+
+            .home-map {
+                height: 320px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .object-map {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <header>
+        <h1>Turizm uchun aqlli marshrut tuzuvchi dastur</h1>
+        <p>
+            Dastur turistik obyektlarni tanlaydi, xaritada marshrut chizadi,
+            foydalanuvchi tanlovlarini saqlaydi va tuzilgan marshrutlarni arxivga joylaydi.
+        </p>
+    </header>
+
+    <nav>
+        <button class="active" onclick="openPage('home', this)">Bosh sahifa</button>
+        <button onclick="openPage('route', this)">Marshrut tuzish</button>
+        <button onclick="openPage('archive', this)">Arxiv</button>
+        <button onclick="openPage('objects', this)">Obyektlar</button>
+    </nav>
+
+    <section id="home" class="page active">
+        <div class="card">
+            <h2>Xarita</h2>
+            <p style="line-height:1.6; margin-bottom:12px;">
+                Xaritadan boshlang‘ich nuqtani belgilang. Dastur shu joydan yaqin va mos turistik obyektlarni tanlab,
+                chiziqli marshrut hosil qiladi, masofa va vaqtni hisoblab beradi.
+            </p>
+
+            <div class="small-row">
+                <div>
+                    <label>Qiziqish turi</label>
+                    <select id="homeCategory">
+                        <option value="all">Barchasi</option>
+                        <option value="Tarixiy">Tarixiy obyektlar</option>
+                        <option value="Madaniy">Madaniy maskanlar</option>
+                        <option value="Tabiat">Tabiat va dam olish</option>
+                        <option value="Gastronomik">Milliy taomlar</option>
+                        <option value="Oilaviy">Oilaviy dam olish</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Sayohat vaqti</label>
+                    <select id="homeTimeLimit">
+                        <option value="2">2 soat</option>
+                        <option value="3">3 soat</option>
+                        <option value="4">4 soat</option>
+                        <option value="5">5 soat</option>
+                        <option value="6">6 soat</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="small-row">
+                <div>
+                    <label>Harakatlanish usuli</label>
+                    <select id="homeTransport">
+                        <option value="piyoda">Piyoda</option>
+                        <option value="avtomobil">Avtomobil</option>
+                        <option value="transport">Jamoat transporti</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Belgilangan nuqta</label>
+                    <input type="text" id="homePointText" readonly value="Hali tanlanmagan">
+                </div>
+            </div>
+
+            <button class="main-btn" onclick="buildHomeRoute()">Xaritadagi nuqta bo‘yicha marshrut tuzish</button>
+            <button class="main-btn green-btn" onclick="saveHomeRoute()">Ushbu parametrni saqlash</button>
+
+            <div id="homeMap" class="home-map"></div>
+            <div id="homeRouteInfo" class="home-route-info">
+                Xaritadan joy belgilang va marshrut tuzish tugmasini bosing.
+            </div>
+        </div>
+    </section>
+
+    <section id="route" class="page">
+        <div class="grid">
+            <div>
+                <div class="card">
+                    <h2>Marshrut sozlamalari</h2>
+
+                    <label>Boshlang‘ich manzil</label>
+                    <input type="text" id="startPlace" placeholder="Masalan: Registon maydoni">
+
+                    <label>Qiziqish turi</label>
+                    <select id="category">
+                        <option value="all">Barchasi</option>
+                        <option value="Tarixiy">Tarixiy obyektlar</option>
+                        <option value="Madaniy">Madaniy maskanlar</option>
+                        <option value="Tabiat">Tabiat va dam olish</option>
+                        <option value="Gastronomik">Milliy taomlar</option>
+                        <option value="Oilaviy">Oilaviy dam olish</option>
+                    </select>
+
+                    <label>Sayohat vaqti</label>
+                    <select id="timeLimit">
+                        <option value="2">2 soat</option>
+                        <option value="3">3 soat</option>
+                        <option value="4">4 soat</option>
+                        <option value="5">5 soat</option>
+                        <option value="6">6 soat</option>
+                    </select>
+
+                    <label>Harakatlanish usuli</label>
+                    <select id="transport">
+                        <option value="piyoda">Piyoda</option>
+                        <option value="avtomobil">Avtomobil</option>
+                        <option value="transport">Jamoat transporti</option>
+                    </select>
+
+                    <button class="main-btn" onclick="createRoute()">Marshrut tuzish</button>
+                    <button class="main-btn green-btn" onclick="saveCurrentRoute()">Arxivga saqlash</button>
+                    <button class="main-btn gray-btn" onclick="clearRoute()">Tozalash</button>
+                </div>
+
+                <div class="card">
+                    <h2>Tavsiya qilingan marshrut</h2>
+                    <div id="routeResult">
+                        <p class="empty">Marshrut tuzish uchun sozlamalarni tanlang.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h2>Xarita</h2>
+                    <div id="map" class="map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="archive" class="page">
+        <div class="card">
+            <h2>Saqlangan marshrutlar arxivi</h2>
+            <div id="archiveList"></div>
+            <button class="main-btn red-btn" onclick="clearArchive()">Arxivni tozalash</button>
+        </div>
+    </section>
+
+    <section id="objects" class="page">
+        <div class="grid">
+            <div>
+                <div class="card">
+                    <h2>Yangi obyekt qo‘shish</h2>
+
+                    <label>Obyekt nomi</label>
+                    <input type="text" id="objName">
+
+                    <label>Kategoriya</label>
+                    <select id="objCategory">
+                        <option value="Tarixiy">Tarixiy</option>
+                        <option value="Madaniy">Madaniy</option>
+                        <option value="Tabiat">Tabiat</option>
+                        <option value="Gastronomik">Gastronomik</option>
+                        <option value="Oilaviy">Oilaviy</option>
+                    </select>
+
+                    <label>Tavsif</label>
+                    <textarea id="objDescription"></textarea>
+
+                    <div class="small-row">
+                        <div>
+                            <label>Kenglik</label>
+                            <input type="number" step="0.000001" id="objLat" placeholder="39.6542">
+                        </div>
+                        <div>
+                            <label>Uzunlik</label>
+                            <input type="number" step="0.000001" id="objLng" placeholder="66.9750">
+                        </div>
+                    </div>
+
+                    <div class="small-row">
+                        <div>
+                            <label>Tashrif vaqti</label>
+                            <input type="number" id="objTime" placeholder="40">
+                        </div>
+                        <div>
+                            <label>Reyting</label>
+                            <input type="number" id="objRating" min="1" max="5" placeholder="5">
+                        </div>
+                    </div>
+
+                    <button class="main-btn" onclick="addObject()">Obyektni saqlash</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h2>Turistik obyektlar ro‘yxati</h2>
+                    <div class="objects" id="objectsList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Turizm 2026
+    </footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const defaultObjects = [
+        {
+            id: 1,
+            name: "Registon maydoni",
+            category: "Tarixiy",
+            description: "Samarqandning eng mashhur tarixiy va me’moriy majmuasi.",
+            lat: 39.6542,
+            lng: 66.9750,
+            time: 45,
+            rating: 5
+        },
+        {
+            id: 2,
+            name: "Shohi Zinda majmuasi",
+            category: "Tarixiy",
+            description: "Qadimiy maqbaralar majmuasi va madaniy meros obyekti.",
+            lat: 39.6612,
+            lng: 66.9877,
+            time: 50,
+            rating: 5
+        },
+        {
+            id: 3,
+            name: "Amir Temur maqbarasi",
+            category: "Tarixiy",
+            description: "Buyuk sarkarda Amir Temur va temuriylar maqbarasi.",
+            lat: 39.6486,
+            lng: 66.9693,
+            time: 40,
+            rating: 5
+        },
+        {
+            id: 4,
+            name: "Bibixonim masjidi",
+            category: "Tarixiy",
+            description: "Samarqanddagi yirik tarixiy me’moriy inshootlardan biri.",
+            lat: 39.6607,
+            lng: 66.9806,
+            time: 35,
+            rating: 4
+        },
+        {
+            id: 5,
+            name: "Siyob bozori",
+            category: "Madaniy",
+            description: "Mahalliy mahsulotlar, milliy shirinliklar va sovg‘alar bozori.",
+            lat: 39.6626,
+            lng: 66.9818,
+            time: 40,
+            rating: 4
+        },
+        {
+            id: 6,
+            name: "Afrosiyob muzeyi",
+            category: "Madaniy",
+            description: "Qadimiy Samarqand tarixi bilan tanishtiruvchi muzey.",
+            lat: 39.6753,
+            lng: 66.9874,
+            time: 55,
+            rating: 5
+        },
+        {
+            id: 7,
+            name: "Konigil turizm qishlog‘i",
+            category: "Tabiat",
+            description: "Tabiat, hunarmandchilik va milliy qadriyatlar uyg‘unlashgan maskan.",
+            lat: 39.6760,
+            lng: 67.0395,
+            time: 70,
+            rating: 5
+        },
+        {
+            id: 8,
+            name: "Milliy taomlar markazi",
+            category: "Gastronomik",
+            description: "Palov, somsa va boshqa milliy taomlarni tatib ko‘rish uchun qulay maskan.",
+            lat: 39.6559,
+            lng: 66.9708,
+            time: 60,
+            rating: 4
+        }
+    ];
+
+    let objects = JSON.parse(localStorage.getItem("tour_objects")) || defaultObjects;
+    let archive = JSON.parse(localStorage.getItem("tour_archive")) || [];
+    let currentRoute = [];
+    let homeCurrentRoute = [];
+
+    let map;
+    let homeMap;
+    let markersLayer;
+    let homeMarkersLayer;
+    let routeLine;
+    let homeRouteLine;
+    let homeStartMarker;
+    let selectedHomePoint = JSON.parse(localStorage.getItem("tour_home_point")) || null;
+    let objectMaps = [];
+
+    function saveObjects() {
+        localStorage.setItem("tour_objects", JSON.stringify(objects));
+    }
+
+    function saveArchive() {
+        localStorage.setItem("tour_archive", JSON.stringify(archive));
+    }
+
+    function saveSettings() {
+        const settings = {
+            startPlace: document.getElementById("startPlace").value,
+            category: document.getElementById("category").value,
+            timeLimit: document.getElementById("timeLimit").value,
+            transport: document.getElementById("transport").value
+        };
+        localStorage.setItem("tour_settings", JSON.stringify(settings));
+    }
+
+    function loadSettings() {
+        const settings = JSON.parse(localStorage.getItem("tour_settings"));
+        if (!settings) return;
+
+        document.getElementById("startPlace").value = settings.startPlace || "";
+        document.getElementById("category").value = settings.category || "all";
+        document.getElementById("timeLimit").value = settings.timeLimit || "2";
+        document.getElementById("transport").value = settings.transport || "piyoda";
+    }
+
+    function saveHomeSettings() {
+        const settings = {
+            category: document.getElementById("homeCategory").value,
+            timeLimit: document.getElementById("homeTimeLimit").value,
+            transport: document.getElementById("homeTransport").value
+        };
+        localStorage.setItem("tour_home_settings", JSON.stringify(settings));
+    }
+
+    function loadHomeSettings() {
+        const settings = JSON.parse(localStorage.getItem("tour_home_settings"));
+        if (!settings) return;
+
+        document.getElementById("homeCategory").value = settings.category || "all";
+        document.getElementById("homeTimeLimit").value = settings.timeLimit || "2";
+        document.getElementById("homeTransport").value = settings.transport || "piyoda";
+    }
+
+    function openPage(pageId, button) {
+        document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+
+        document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        if (pageId === "home") {
+            setTimeout(() => homeMap.invalidateSize(), 200);
+        }
+
+        if (pageId === "route") {
+            setTimeout(() => map.invalidateSize(), 200);
+        }
+
+        if (pageId === "archive") {
+            renderArchive();
+        }
+
+        if (pageId === "objects") {
+            renderObjects();
+        }
+    }
+
+    function initMap() {
+        map = L.map("map").setView([39.6542, 66.9750], 13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 18,
+            attribution: "© OpenStreetMap"
+        }).addTo(map);
+
+        markersLayer = L.layerGroup().addTo(map);
+        drawAllObjectsOnMap();
+    }
+
+    function initHomeMap() {
+        homeMap = L.map("homeMap").setView([39.6542, 66.9750], 13);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 18,
+            attribution: "© OpenStreetMap"
+        }).addTo(homeMap);
+
+        homeMarkersLayer = L.layerGroup().addTo(homeMap);
+        drawHomeObjectsOnMap();
+
+        homeMap.on("click", function(e) {
+            selectedHomePoint = {
+                lat: e.latlng.lat,
+                lng: e.latlng.lng
+            };
+
+            localStorage.setItem("tour_home_point", JSON.stringify(selectedHomePoint));
+
+            document.getElementById("homePointText").value =
+                selectedHomePoint.lat.toFixed(5) + ", " + selectedHomePoint.lng.toFixed(5);
+
+            setHomeStartMarker();
+            buildHomeRoute();
+        });
+
+        if (selectedHomePoint) {
+            document.getElementById("homePointText").value =
+                selectedHomePoint.lat.toFixed(5) + ", " + selectedHomePoint.lng.toFixed(5);
+            setHomeStartMarker();
+        }
+    }
+
+    function setHomeStartMarker() {
+        if (!selectedHomePoint) return;
+
+        if (homeStartMarker) {
+            homeMap.removeLayer(homeStartMarker);
+        }
+
+        homeStartMarker = L.marker([selectedHomePoint.lat, selectedHomePoint.lng])
+            .addTo(homeMap)
+            .bindPopup("<b>Boshlang‘ich nuqta</b>");
+    }
+
+    function drawAllObjectsOnMap() {
+        markersLayer.clearLayers();
+
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+
+        objects.forEach(obj => {
+            L.marker([obj.lat, obj.lng])
+                .addTo(markersLayer)
+                .bindPopup(`<b>${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+        });
+    }
+
+    function drawHomeObjectsOnMap() {
+        homeMarkersLayer.clearLayers();
+
+        if (homeRouteLine) {
+            homeMap.removeLayer(homeRouteLine);
+            homeRouteLine = null;
+        }
+
+        objects.forEach(obj => {
+            L.circleMarker([obj.lat, obj.lng], {
+                radius: 7,
+                color: "#1565c0",
+                fillColor: "#1565c0",
+                fillOpacity: 0.8
+            })
+            .addTo(homeMarkersLayer)
+            .bindPopup(`<b>${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+        });
+    }
+
+    function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        return R * c;
+    }
+
+    function getSpeed(transport) {
+        if (transport === "avtomobil") return 30;
+        if (transport === "transport") return 18;
+        return 4;
+    }
+
+    function buildRouteByPoint(startLat, startLng, category, timeLimitHour, transport) {
+        const timeLimit = Number(timeLimitHour) * 60;
+        const speed = getSpeed(transport);
+
+        let filtered = objects.filter(obj => category === "all" || obj.category === category);
+
+        filtered = filtered.map(obj => {
+            const distance = calculateDistanceKm(startLat, startLng, obj.lat, obj.lng);
+            const roadTime = Math.round((distance / speed) * 60);
+            const totalTime = obj.time + roadTime;
+
+            let score = 0;
+            score += obj.rating * 10;
+            score += category === obj.category ? 30 : 10;
+            score -= distance * 5;
+            score -= totalTime / 12;
+
+            return {
+                ...obj,
+                distance: distance.toFixed(2),
+                roadTime,
+                totalTime,
+                score
+            };
+        });
+
+        filtered.sort((a, b) => b.score - a.score);
+
+        let selected = [];
+        let usedTime = 0;
+        let totalDistance = 0;
+
+        filtered.forEach(obj => {
+            if (usedTime + obj.totalTime <= timeLimit) {
+                selected.push(obj);
+                usedTime += obj.totalTime;
+                totalDistance += Number(obj.distance);
+            }
+        });
+
+        return {
+            route: selected,
+            usedTime,
+            totalDistance: totalDistance.toFixed(2)
+        };
+    }
+
+    function buildHomeRoute() {
+        if (!selectedHomePoint) {
+            alert("Xaritadan boshlang‘ich nuqtani belgilang.");
+            return;
+        }
+
+        saveHomeSettings();
+
+        const category = document.getElementById("homeCategory").value;
+        const timeLimit = document.getElementById("homeTimeLimit").value;
+        const transport = document.getElementById("homeTransport").value;
+
+        const result = buildRouteByPoint(
+            selectedHomePoint.lat,
+            selectedHomePoint.lng,
+            category,
+            timeLimit,
+            transport
+        );
+
+        homeCurrentRoute = result.route;
+        drawHomeRouteOnMap(result.route);
+        renderHomeRouteInfo(result.route, result.usedTime, result.totalDistance);
+    }
+
+    function drawHomeRouteOnMap(route) {
+        drawHomeObjectsOnMap();
+        setHomeStartMarker();
+
+        if (homeRouteLine) {
+            homeMap.removeLayer(homeRouteLine);
+            homeRouteLine = null;
+        }
+
+        if (!selectedHomePoint || route.length === 0) return;
+
+        const points = [[selectedHomePoint.lat, selectedHomePoint.lng]];
+
+        route.forEach((obj, index) => {
+            L.marker([obj.lat, obj.lng])
+                .addTo(homeMarkersLayer)
+                .bindPopup(`<b>${index + 1}. ${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+            points.push([obj.lat, obj.lng]);
+        });
+
+        homeRouteLine = L.polyline(points, {
+            color: "blue",
+            weight: 5,
+            opacity: 0.75
+        }).addTo(homeMap);
+
+        homeMap.fitBounds(homeRouteLine.getBounds(), {
+            padding: [30, 30]
+        });
+    }
+
+    function renderHomeRouteInfo(route, usedTime, totalDistance) {
+        const box = document.getElementById("homeRouteInfo");
+
+        if (route.length === 0) {
+            box.innerHTML = "Tanlangan parametrlar bo‘yicha marshrut topilmadi. Vaqtni ko‘paytiring yoki boshqa kategoriya tanlang.";
+            return;
+        }
+
+        const names = route.map((obj, index) => `${index + 1}. ${obj.name}`).join("<br>");
+
+        box.innerHTML = `
+            <b>Hisoblangan marshrut:</b><br>
+            ${names}<br><br>
+            <b>Umumiy masofa:</b> ${totalDistance} km<br>
+            <b>Umumiy taxminiy vaqt:</b> ${usedTime} daqiqa<br>
+            <b>Obyektlar soni:</b> ${route.length} ta
+        `;
+    }
+
+    function saveHomeRoute() {
+        if (!selectedHomePoint || homeCurrentRoute.length === 0) {
+            alert("Avval xaritadan nuqta belgilang va marshrut tuzing.");
+            return;
+        }
+
+        const totalTime = homeCurrentRoute.reduce((sum, obj) => sum + obj.totalTime, 0);
+        const totalDistance = homeCurrentRoute.reduce((sum, obj) => sum + Number(obj.distance), 0);
+
+        const item = {
+            id: Date.now(),
+            date: new Date().toLocaleString("uz-UZ"),
+            startPlace: "Xaritadan belgilangan nuqta: " +
+                selectedHomePoint.lat.toFixed(5) + ", " + selectedHomePoint.lng.toFixed(5),
+            category: document.getElementById("homeCategory").value,
+            transport: document.getElementById("homeTransport").value,
+            timeLimit: document.getElementById("homeTimeLimit").value,
+            startPoint: selectedHomePoint,
+            totalTime,
+            totalDistance: totalDistance.toFixed(2),
+            route: homeCurrentRoute
+        };
+
+        archive.unshift(item);
+        saveArchive();
+        saveHomeSettings();
+
+        alert("Xarita parametrlari va marshrut arxivga saqlandi.");
+    }
+
+    function createRoute() {
+        saveSettings();
+
+        const category = document.getElementById("category").value;
+        const timeLimit = document.getElementById("timeLimit").value;
+        const transport = document.getElementById("transport").value;
+
+        const result = buildRouteByPoint(39.6542, 66.9750, category, timeLimit, transport);
+
+        currentRoute = result.route;
+
+        renderRoute(result.route, result.usedTime);
+        drawRouteOnMap(result.route);
+    }
+
+    function renderRoute(route, usedTime) {
+        const result = document.getElementById("routeResult");
+        const startPlace = document.getElementById("startPlace").value || "Registon maydoni";
+        const transport = document.getElementById("transport").value;
+
+        if (route.length === 0) {
+            result.innerHTML = `
+                <p class="empty">
+                    Tanlangan shartlar bo‘yicha marshrut topilmadi.
+                    Vaqtni ko‘paytiring yoki boshqa kategoriya tanlang.
+                </p>
+            `;
+            return;
+        }
+
+        let html = `
+            <div class="summary">
+                <b>Boshlang‘ich manzil:</b> ${startPlace}<br>
+                <b>Harakatlanish usuli:</b> ${transport}<br>
+                <b>Umumiy taxminiy vaqt:</b> ${usedTime} daqiqa<br>
+                <b>Obyektlar soni:</b> ${route.length} ta
+            </div>
+        `;
+
+        route.forEach((obj, index) => {
+            html += `
+                <div class="result-item">
+                    <h3>${index + 1}. ${obj.name}</h3>
+                    <p><b>Kategoriya:</b> ${obj.category}</p>
+                    <p>${obj.description}</p>
+                    <p><b>Masofa:</b> ${obj.distance} km</p>
+                    <p><b>Yo‘l vaqti:</b> ${obj.roadTime} daqiqa</p>
+                    <p><b>Tashrif vaqti:</b> ${obj.time} daqiqa</p>
+                    <p><b>Reyting:</b> ${"★".repeat(obj.rating)}</p>
+                </div>
+            `;
+        });
+
+        result.innerHTML = html;
+    }
+
+    function drawRouteOnMap(route) {
+        markersLayer.clearLayers();
+
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+
+        if (route.length === 0) {
+            drawAllObjectsOnMap();
+            return;
+        }
+
+        const points = [[39.6542, 66.9750]];
+
+        L.marker([39.6542, 66.9750])
+            .addTo(markersLayer)
+            .bindPopup("<b>Boshlang‘ich nuqta</b>");
+
+        route.forEach((obj, index) => {
+            L.marker([obj.lat, obj.lng])
+                .addTo(markersLayer)
+                .bindPopup(`<b>${index + 1}. ${obj.name}</b><br>${obj.category}<br>${obj.description}`);
+            points.push([obj.lat, obj.lng]);
+        });
+
+        routeLine = L.polyline(points, {
+            color: "blue",
+            weight: 5,
+            opacity: 0.75
+        }).addTo(map);
+
+        map.fitBounds(routeLine.getBounds(), {
+            padding: [30, 30]
+        });
+    }
+
+    function saveCurrentRoute() {
+        if (currentRoute.length === 0) {
+            alert("Avval marshrut tuzing.");
+            return;
+        }
+
+        const item = {
+            id: Date.now(),
+            date: new Date().toLocaleString("uz-UZ"),
+            startPlace: document.getElementById("startPlace").value || "Registon maydoni",
+            category: document.getElementById("category").value,
+            transport: document.getElementById("transport").value,
+            timeLimit: document.getElementById("timeLimit").value,
+            route: currentRoute
+        };
+
+        archive.unshift(item);
+        saveArchive();
+
+        alert("Marshrut arxivga saqlandi.");
+    }
+
+    function renderArchive() {
+        const box = document.getElementById("archiveList");
+
+        if (archive.length === 0) {
+            box.innerHTML = `<p class="empty">Arxivda saqlangan marshrutlar mavjud emas.</p>`;
+            return;
+        }
+
+        let html = "";
+
+        archive.forEach(item => {
+            const names = item.route.map(obj => obj.name).join(" → ");
+
+            html += `
+                <div class="archive-item">
+                    <h3>${item.date}</h3>
+                    <p><b>Boshlang‘ich manzil:</b> ${item.startPlace}</p>
+                    <p><b>Kategoriya:</b> ${item.category}</p>
+                    <p><b>Harakatlanish:</b> ${item.transport}</p>
+                    <p><b>Vaqt:</b> ${item.timeLimit} soat</p>
+                    <p><b>Marshrut:</b> ${names}</p>
+                    ${item.totalDistance ? `<p><b>Hisoblangan masofa:</b> ${item.totalDistance} km</p>` : ""}
+                    ${item.totalTime ? `<p><b>Hisoblangan vaqt:</b> ${item.totalTime} daqiqa</p>` : ""}
+                    <div class="actions">
+                        <button onclick="loadArchiveRoute(${item.id})">Xaritada ko‘rish</button>
+                        <button class="delete" onclick="deleteArchiveItem(${item.id})">O‘chirish</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        box.innerHTML = html;
+    }
+
+    function loadArchiveRoute(id) {
+        const item = archive.find(a => a.id === id);
+
+        if (!item) return;
+
+        currentRoute = item.route;
+
+        document.getElementById("startPlace").value = item.startPlace;
+        document.getElementById("category").value = item.category;
+        document.getElementById("transport").value = item.transport;
+        document.getElementById("timeLimit").value = item.timeLimit;
+
+        document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+        document.getElementById("route").classList.add("active");
+
+        document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll("nav button")[1].classList.add("active");
+
+        setTimeout(() => {
+            map.invalidateSize();
+            renderRoute(currentRoute, currentRoute.reduce((sum, obj) => sum + obj.totalTime, 0));
+            drawRouteOnMap(currentRoute);
+        }, 200);
+    }
+
+    function deleteArchiveItem(id) {
+        archive = archive.filter(item => item.id !== id);
+        saveArchive();
+        renderArchive();
+    }
+
+    function clearArchive() {
+        if (!confirm("Arxivdagi barcha marshrutlar o‘chirilsinmi?")) return;
+
+        archive = [];
+        saveArchive();
+        renderArchive();
+    }
+
+    function clearRoute() {
+        currentRoute = [];
+
+        document.getElementById("routeResult").innerHTML = `
+            <p class="empty">Marshrut tuzish uchun sozlamalarni tanlang.</p>
+        `;
+
+        drawAllObjectsOnMap();
+        saveSettings();
+    }
+
+    function renderObjects() {
+        const list = document.getElementById("objectsList");
+        let html = "";
+
+        objects.forEach(obj => {
+            html += `
+                <div class="object-card">
+                    <div class="object-map" id="objectMap_${obj.id}"></div>
+                    <div class="object-body">
+                        <span class="badge">${obj.category}</span>
+                        <h3>${obj.name}</h3>
+                        <p>${obj.description}</p>
+                        <p><b>Koordinata:</b> ${obj.lat}, ${obj.lng}</p>
+                        <p><b>Tashrif vaqti:</b> ${obj.time} daqiqa</p>
+                        <p><b>Reyting:</b> ${"★".repeat(obj.rating)}</p>
+                        <div class="actions">
+                            <button onclick="showObjectOnMainMap(${obj.id})">Xaritada ko‘rish</button>
+                            <button class="delete" onclick="deleteObject(${obj.id})">O‘chirish</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html;
+
+        setTimeout(() => {
+            initObjectMiniMaps();
+        }, 100);
+    }
+
+    function initObjectMiniMaps() {
+        objectMaps.forEach(m => m.remove());
+        objectMaps = [];
+
+        objects.forEach(obj => {
+            const mapId = "objectMap_" + obj.id;
+            const el = document.getElementById(mapId);
+
+            if (!el) return;
+
+            const miniMap = L.map(mapId, {
+                zoomControl: false,
+                attributionControl: false,
+                dragging: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                boxZoom: false,
+                keyboard: false,
+                tap: false
+            }).setView([obj.lat, obj.lng], 14);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 18
+            }).addTo(miniMap);
+
+            L.marker([obj.lat, obj.lng]).addTo(miniMap);
+
+            objectMaps.push(miniMap);
+
+            setTimeout(() => {
+                miniMap.invalidateSize();
+            }, 200);
+        });
+    }
+
+    function showObjectOnMainMap(id) {
+        const obj = objects.find(o => o.id === id);
+
+        if (!obj) return;
+
+        document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+        document.getElementById("route").classList.add("active");
+
+        document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll("nav button")[1].classList.add("active");
+
+        setTimeout(() => {
+            map.invalidateSize();
+            map.setView([obj.lat, obj.lng], 16);
+            markersLayer.clearLayers();
+
+            L.marker([obj.lat, obj.lng])
+                .addTo(markersLayer)
+                .bindPopup(`<b>${obj.name}</b><br>${obj.category}<br>${obj.description}`)
+                .openPopup();
+        }, 200);
+    }
+
+    function addObject() {
+        const name = document.getElementById("objName").value.trim();
+        const category = document.getElementById("objCategory").value;
+        const description = document.getElementById("objDescription").value.trim();
+        const lat = Number(document.getElementById("objLat").value);
+        const lng = Number(document.getElementById("objLng").value);
+        const time = Number(document.getElementById("objTime").value);
+        const rating = Number(document.getElementById("objRating").value);
+
+        if (!name || !description || !lat || !lng || !time || !rating) {
+            alert("Barcha maydonlarni to‘ldiring.");
+            return;
+        }
+
+        objects.push({
+            id: Date.now(),
+            name,
+            category,
+            description,
+            lat,
+            lng,
+            time,
+            rating
+        });
+
+        saveObjects();
+        renderObjects();
+        drawAllObjectsOnMap();
+        drawHomeObjectsOnMap();
+
+        document.getElementById("objName").value = "";
+        document.getElementById("objDescription").value = "";
+        document.getElementById("objLat").value = "";
+        document.getElementById("objLng").value = "";
+        document.getElementById("objTime").value = "";
+        document.getElementById("objRating").value = "";
+
+        alert("Yangi obyekt saqlandi.");
+    }
+
+    function deleteObject(id) {
+        if (!confirm("Ushbu obyekt o‘chirilsinmi?")) return;
+
+        objects = objects.filter(obj => obj.id !== id);
+
+        saveObjects();
+        renderObjects();
+        drawAllObjectsOnMap();
+        drawHomeObjectsOnMap();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initMap();
+        initHomeMap();
+        loadSettings();
+        loadHomeSettings();
+        renderObjects();
+        renderArchive();
+
+        ["startPlace", "category", "timeLimit", "transport"].forEach(id => {
+            document.getElementById(id).addEventListener("change", saveSettings);
+            document.getElementById(id).addEventListener("keyup", saveSettings);
+        });
+
+        ["homeCategory", "homeTimeLimit", "homeTransport"].forEach(id => {
+            document.getElementById(id).addEventListener("change", () => {
+                saveHomeSettings();
+                if (selectedHomePoint) buildHomeRoute();
+            });
+        });
+
+        setTimeout(() => {
+            homeMap.invalidateSize();
+            map.invalidateSize();
+        }, 300);
+    });
+</script>
+
+</body>
+</html>
